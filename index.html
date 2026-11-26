@@ -342,6 +342,22 @@
   .honey-premium-desc { color: var(--bone-dim); line-height: 1.75; font-size: 0.96rem; margin: 0 0 16px; }
   .limited-badge { display: inline-block; font-size: 0.68rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--gold-dim); background: rgba(212,168,83,0.08); padding: 5px 12px; border-radius: 2px; }
   .limited-badge.small { font-size: 0.6rem; padding: 4px 9px; margin: -4px 0 12px; }
+  /* 250g stock status + pre-order */
+  .stock-status { display: flex; align-items: center; gap: 10px; margin: -6px 0 16px; padding: 9px 0; border-top: 1px solid rgba(212,168,83,0.32); border-bottom: 1px solid rgba(212,168,83,0.32); color: var(--gold); font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 0.98rem; letter-spacing: 0.01em; line-height: 1.3; }
+  .stock-mark { width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); flex-shrink: 0; }
+  .stock-status.preorder-only { color: var(--bone); }
+  .stock-status.preorder-only .stock-mark { background: transparent; border: 1px solid var(--gold); }
+  html[dir="rtl"] .stock-status { font-family: 'Markazi Text', 'Fraunces', Georgia, serif; font-style: normal; font-size: 1.12rem; }
+  .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .card-actions [hidden] { display: none !important; }
+  .cta.small.preorder { background: transparent; color: var(--gold); border: 1px solid var(--gold-dim); }
+  .cta.small.preorder:hover { background: rgba(212,168,83,0.08); opacity: 1; }
+  .cta.small.preorder.primary { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+  .honey-card p.preorder-note { font-size: 0.74rem; color: var(--bone-dim); opacity: 0.85; line-height: 1.55; margin: 12px 0 0; }
+  .order-notice { font-size: 0.82rem; line-height: 1.6; color: var(--bone); border-left: 2px solid var(--gold); background: rgba(212,168,83,0.06); padding: 10px 12px; margin: 0 0 16px; }
+  html[dir="rtl"] .order-notice { border-left: 0; border-right: 2px solid var(--gold); }
+  .field-hint { display: block; margin-top: 6px; font-size: 0.76rem; color: var(--gold); opacity: 0.9; }
+  @media (max-width: 480px) { .card-actions .cta { flex: 1 1 auto; justify-content: center; } }
   .honey-card .honey-card-desc { color: var(--bone); opacity: 0.88; font-size: 0.85rem; line-height: 1.55; }
 
   .honey-vip { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 36px; align-items: center; border: 1px solid var(--line); padding: 28px; border-radius: 2px; }
@@ -678,8 +694,12 @@
         <p class="honey-card-desc" data-i18n="p250stdDesc">A refined taste of Yemeni heritage. Discover the distinctive character and rich flavour of Yemeni Sidr honey in an elegant, approachable size.</p>
         <p class="honey-spec" data-i18n="p250stdSpec">250g net honey · glass jar</p>
         <div class="honey-price" data-i18n="p250stdPrice">EGP 2,100</div>
-        <span class="limited-badge small" data-i18n="limitedQtyMsg">Limited Quantities Available</span>
-        <button type="button" class="cta small" onclick="openOrder('honey250std')" data-i18n="orderWaBtn">Order on WhatsApp</button>
+        <div class="stock-status" id="stock250" role="status" aria-live="polite"><span class="stock-mark" aria-hidden="true"></span><span class="stock-text">Only 3 Jars Left</span></div>
+        <div class="card-actions">
+          <button type="button" class="cta small" id="buy250" onclick="openOrder('honey250std')" data-i18n="orderWaBtn">Order on WhatsApp</button>
+          <button type="button" class="cta small preorder" id="pre250" onclick="openOrder('honey250pre')" data-i18n="preorderBtn">Pre-Order Now</button>
+        </div>
+        <p class="preorder-note" data-i18n="preorderNote">Pre-orders are dispatched with our next incoming batch. They are not available for immediate dispatch.</p>
       </div>
 
       <div class="honey-card" data-product="honey550std">
@@ -929,6 +949,11 @@
 var currentLang = 'en';
 var WA_NUMBER = "201003332345";
 
+/* ===== STOCK — update this number after each confirmed 250g sale =====
+   3 → shows "Only 3 Jars Left"; immediate orders are capped at this number.
+   0 → the 250g jar stays on the site as Pre-Order only (immediate ordering switches off). */
+var STOCK = { honey250std: 3 };
+
 var I18N = {
   en: {
     brandWordmark: 'AMINCO <span>GROUP</span>',
@@ -964,7 +989,7 @@ var I18N = {
     honeyPremiumDesc: 'Discover the distinctive character of Yemeni Asimi Sidr Honey, inspired by Yemen’s treasured honey heritage. Presented with understated elegance, every jar celebrates a distinctive taste rooted in Yemeni tradition. Our honey is offered in limited quantities.',
     limitedQtyMsg: 'Limited Quantities Available',
     tagGift: 'Gift Edition', tagVip: 'VIP Collection',
-    soldOutLabel: 'Sold Out', soldOutBtn: 'Sold Out', orderWaBtn: 'Order on WhatsApp',
+    soldOutLabel: 'Sold Out', soldOutBtn: 'Sold Out', orderWaBtn: 'Order on WhatsApp', preorderBtn: 'Pre-Order Now', preorderNote: 'Pre-orders are dispatched with our next incoming batch. They are not available for immediate dispatch.',
     p250stdName: 'Queen Sheba Sidr Honey, 250g',
     p250stdDesc: 'A refined taste of Yemeni heritage. Discover the distinctive character and rich flavour of Yemeni Sidr honey in an elegant, approachable size.',
     p250stdSpec: '250g net honey · glass jar', p250stdPrice: 'EGP 2,100',
@@ -1065,7 +1090,7 @@ var I18N = {
     honeyPremiumDesc: 'اكتشفوا تميّز عسل السدر العصيمي اليمني، المستوحى من إرث اليمن العريق في إنتاج العسل. يُقدَّم كل مرطبان بأناقة راقية تحتفي بالأصالة والمذاق المميز والتقاليد اليمنية. يتوفر عسلنا بكميات محدودة.',
     limitedQtyMsg: 'كميات محدودة متاحة',
     tagGift: 'إصدار الهدايا', tagVip: 'تشكيلة VIP',
-    soldOutLabel: 'نفدت الكمية', soldOutBtn: 'نفدت الكمية', orderWaBtn: 'اطلب عبر واتساب',
+    soldOutLabel: 'نفدت الكمية', soldOutBtn: 'نفدت الكمية', orderWaBtn: 'اطلب عبر واتساب', preorderBtn: 'اطلب مسبقًا الآن', preorderNote: 'تُشحن الطلبات المسبقة مع الدفعة القادمة، وهي غير متاحة للشحن الفوري.',
     p250stdName: 'عسل ملكة سبأ السدر، 250 جم',
     p250stdDesc: 'تجربة راقية من عسل السدر اليمني الأصيل، بمذاقه الغني وطابعه المميز في حجم أنيق.',
     p250stdSpec: '250 جرام عسل صافٍ · برطمان زجاجي', p250stdPrice: '2,100 جنيه',
@@ -1158,10 +1183,26 @@ var LEGACY_ORDER_FIELDS = {
 var ORDER_FIELDS = {
   honey250std: {
     title: "Order — Queen Sheba Sidr Honey, 250g", title_ar: "طلب — عسل ملكة سبأ السدر، 250 جم",
-    intro: "Queen Sheba Honey — Order Request", intro_ar: "عسل ملكة سبأ — طلب شراء",
+    intro: "Queen Sheba Honey — Order Request (in stock)", intro_ar: "عسل ملكة سبأ — طلب شراء (من المخزون)",
     productName: "Queen Sheba Sidr Honey, 250g", productName_ar: "عسل ملكة سبأ السدر، 250 جم",
     netWeight: "250g", netWeight_ar: "250 جرام",
     unitPrice: 2100,
+    fields: [
+      {id:'qty', label:'Quantity', label_ar:'الكمية', type:'number', value:'1', min:'1'},
+      {id:'name', label:'Full name', label_ar:'الاسم بالكامل', type:'text'},
+      {id:'phone', label:'Phone / WhatsApp number', label_ar:'رقم الهاتف / واتساب', type:'tel'},
+      {id:'location', label:'Delivery address', label_ar:'عنوان التوصيل', type:'text', placeholder:'Compound / area, Cairo', placeholder_ar:'الكمبوند / المنطقة، القاهرة'}
+    ]
+  },
+  honey250pre: {
+    title: "Pre-Order — Queen Sheba Sidr Honey, 250g", title_ar: "طلب مسبق — عسل ملكة سبأ السدر، 250 جم",
+    intro: "Queen Sheba Honey — PRE-ORDER (next incoming batch · not for immediate dispatch)", intro_ar: "عسل ملكة سبأ — طلب مسبق (الدفعة القادمة · غير متاح للشحن الفوري)",
+    productName: "Queen Sheba Sidr Honey, 250g", productName_ar: "عسل ملكة سبأ السدر، 250 جم",
+    netWeight: "250g", netWeight_ar: "250 جرام",
+    unitPrice: 2100,
+    preorder: true,
+    notice: "This is a pre-order. Your jars will be dispatched with our next incoming batch and are not available for immediate dispatch. No delivery date is confirmed yet — Aminco will contact you when the batch arrives.",
+    notice_ar: "هذا طلب مسبق. ستُشحن برطماناتك مع الدفعة القادمة، وهي غير متاحة للشحن الفوري. لم يتم تأكيد موعد التسليم بعد — سيتواصل معك فريق أمينكو عند وصول الدفعة.",
     fields: [
       {id:'qty', label:'Quantity', label_ar:'الكمية', type:'number', value:'1', min:'1'},
       {id:'name', label:'Full name', label_ar:'الاسم بالكامل', type:'text'},
@@ -1299,13 +1340,64 @@ function setLang(lang) {
     if (dict[key] !== undefined) el.setAttribute('aria-label', dict[key]);
   });
   try { localStorage.setItem('aminco_lang', lang); } catch (e) {}
+  applyStock();
+}
+
+function stockLabel(n) {
+  if (currentLang === 'ar') {
+    if (n === 1) return 'متبقٍ برطمان واحد فقط';
+    if (n === 2) return 'متبقٍ برطمانان فقط';
+    if (n <= 10) return 'متبقٍ ' + n + ' برطمانات فقط';
+    return 'متبقٍ ' + n + ' برطمانًا فقط';
+  }
+  return 'Only ' + n + (n === 1 ? ' Jar Left' : ' Jars Left');
+}
+
+function applyStock() {
+  var n = Math.max(0, parseInt(STOCK.honey250std, 10) || 0);
+  var box = document.getElementById('stock250');
+  if (!box) return;
+  var buy = document.getElementById('buy250');
+  var pre = document.getElementById('pre250');
+  var text = box.querySelector('.stock-text');
+  if (n > 0) {
+    text.textContent = stockLabel(n);
+    box.classList.remove('preorder-only');
+    buy.hidden = false;
+    pre.classList.remove('primary');
+  } else {
+    text.textContent = currentLang === 'ar' ? 'متاح للطلب المسبق · الدفعة القادمة' : 'Available for Pre-Order · Next Batch';
+    box.classList.add('preorder-only');
+    buy.hidden = true;
+    pre.classList.add('primary');
+  }
+  // keep search-engine product data in step with the stock
+  document.querySelectorAll('script[type="application/ld+json"]').forEach(function(sc){
+    try {
+      var data = JSON.parse(sc.textContent), changed = false;
+      (data['@graph'] || [data]).forEach(function(node){
+        if (node && node.name === 'Queen Sheba Sidr Honey, 250g' && node.offers) {
+          node.offers.availability = n > 0 ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder';
+          changed = true;
+        }
+      });
+      if (changed) sc.textContent = JSON.stringify(data);
+    } catch (e) {}
+  });
 }
 
 function openOrder(key) {
+  if (STOCK[key] !== undefined && STOCK[key] <= 0) key = 'honey250pre';
   var cfg = ORDER_FIELDS[key];
   document.getElementById('orderModalTitle').textContent = pick(cfg, 'title');
   var wrap = document.getElementById('orderFields');
   wrap.innerHTML = '';
+  if (cfg.notice) {
+    var note = document.createElement('p');
+    note.className = 'order-notice';
+    note.textContent = pick(cfg, 'notice');
+    wrap.appendChild(note);
+  }
   cfg.fields.forEach(function(f){
     var row = document.createElement('label');
     row.className = 'field-row';
@@ -1333,6 +1425,16 @@ function openOrder(key) {
     input.id = 'ofield_' + f.id;
     input.required = true;
     row.appendChild(input);
+    if (f.id === 'qty' && STOCK[key] !== undefined) {
+      input.max = STOCK[key];
+      input.addEventListener('input', function(){ this.setCustomValidity(''); });
+      var hint = document.createElement('span');
+      hint.className = 'field-hint';
+      hint.textContent = currentLang === 'ar'
+        ? 'الحد الأقصى ' + STOCK[key] + ' للشحن الفوري. للكميات الأكبر، يُرجى الطلب المسبق.'
+        : 'Maximum ' + STOCK[key] + ' for immediate dispatch. For more, please Pre-Order.';
+      row.appendChild(hint);
+    }
     wrap.appendChild(row);
   });
   document.getElementById('orderForm').setAttribute('data-service', key);
@@ -1352,11 +1454,32 @@ function submitOrder(e) {
   if (e && e.preventDefault) e.preventDefault();
   if (orderSubmitInProgress) return false;
   var form = document.getElementById('orderForm');
+  var svc = form.getAttribute('data-service');
+  var qtyCheck = document.getElementById('ofield_qty');
+  if (qtyCheck && STOCK[svc] !== undefined) {
+    var want = parseInt(qtyCheck.value, 10) || 0;
+    if (STOCK[svc] <= 0 || want > STOCK[svc]) {
+      qtyCheck.setCustomValidity(currentLang === 'ar'
+        ? 'متاح للشحن الفوري ' + Math.max(0, STOCK[svc]) + ' فقط. للكميات الإضافية، يُرجى الطلب المسبق.'
+        : 'Only ' + Math.max(0, STOCK[svc]) + ' available for immediate dispatch. For more, please Pre-Order.');
+    } else {
+      qtyCheck.setCustomValidity('');
+    }
+  }
   if (!form.reportValidity()) return false;
   orderSubmitInProgress = true;
   var key = form.getAttribute('data-service');
   var cfg = ORDER_FIELDS[key];
   var lines = [pick(cfg, 'intro'), ''];
+  if (key === 'honey250std' || key === 'honey250pre') {
+    var d = new Date(), pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    var ref = (cfg.preorder ? 'PRE-250-' : 'STK-250-') + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    lines.push((currentLang === 'ar' ? 'نوع الطلب' : 'Order type') + ': ' + (cfg.preorder
+      ? (currentLang === 'ar' ? 'طلب مسبق — الدفعة القادمة' : 'PRE-ORDER — next incoming batch')
+      : (currentLang === 'ar' ? 'شحن فوري — من المخزون الحالي' : 'IMMEDIATE — from current stock')));
+    lines.push((currentLang === 'ar' ? 'رقم المرجع' : 'Reference') + ': ' + ref);
+    lines.push('');
+  }
   if (cfg.unitPrice) {
     var qtyEl = document.getElementById('ofield_qty');
     var qty = qtyEl ? (parseInt(qtyEl.value, 10) || 1) : 1;
@@ -1374,9 +1497,15 @@ function submitOrder(e) {
       lines.push(pick(f, 'label') + ': ' + val);
     });
     lines.push('');
-    lines.push(currentLang === 'ar'
-      ? 'ملاحظة: هذه رسالة طلب فقط — سيتم تأكيد الطلب ورسوم التوصيل من فريق أمينكو قبل الإرسال.'
-      : 'Note: this is an order request only — Aminco will confirm the order and delivery fee before dispatch.');
+    if (cfg.preorder) {
+      lines.push(currentLang === 'ar'
+        ? 'ملاحظة: طلب مسبق — يُشحن مع الدفعة القادمة، وغير متاح للشحن الفوري. لم يتم تأكيد موعد التسليم بعد؛ سيتواصل فريق أمينكو عند وصول الدفعة لتأكيد التوصيل ورسومه.'
+        : 'Note: PRE-ORDER — dispatched with the next incoming batch, not available for immediate dispatch. No delivery date is confirmed yet; Aminco will contact you when the batch arrives to arrange delivery and the delivery fee.');
+    } else {
+      lines.push(currentLang === 'ar'
+        ? 'ملاحظة: هذه رسالة طلب فقط — سيتم تأكيد الطلب ورسوم التوصيل من فريق أمينكو قبل الإرسال.'
+        : 'Note: this is an order request only — Aminco will confirm the order and delivery fee before dispatch.');
+    }
   } else {
     cfg.fields.forEach(function(f){
       var val = document.getElementById('ofield_' + f.id).value;
